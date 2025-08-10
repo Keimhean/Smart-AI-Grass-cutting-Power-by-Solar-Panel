@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title> AI Grass Cutter Dashboard</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: linear-gradient(135deg, #e0f7fa, #f1f8e9);
+            text-align: center;
+            margin: 0;
+            padding: 0;
+        }
+        header {
+            background-color: #2e7d32;
+            color: white;
+            padding: 15px;
+            font-size: 24px;
+            font-weight: bold;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+        }
+        .container {
+            max-width: 900px;
+            margin: 30px auto;
+            padding: 20px;
+        }
+        img {
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+            width: 100%;
+            max-width: 640px;
+        }
+        .status-box {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: white;
+            border-radius: 12px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+            font-size: 20px;
+        }
+        .motor-on { color: #2e7d32; font-weight: bold; }
+        .motor-off { color: #c62828; font-weight: bold; }
+        .green-level {
+            font-size: 18px;
+            margin-top: 10px;
+            color: #388e3c;
+        }
+        .buttons {
+            margin-top: 25px;
+        }
+        button {
+            padding: 12px 24px;
+            font-size: 18px;
+            border: none;
+            border-radius: 8px;
+            margin: 10px;
+            cursor: pointer;
+            color: white;
+            transition: transform 0.15s ease, background-color 0.3s ease;
+        }
+        button:active {
+            transform: scale(0.95);
+        }
+        .btn-on {
+            background-color: #43a047;
+        }
+        .btn-on:hover {
+            background-color: #2e7d32;
+        }
+        .btn-off {
+            background-color: #e53935;
+        }
+        .btn-off:hover {
+            background-color: #b71c1c;
+        }
+        footer {
+            margin-top: 30px;
+            font-size: 14px;
+            color: #777;
+        }
+    </style>
+    <script>
+        function updateStatus() {
+            fetch('/status').then(r => r.json()).then(data => {
+                const motorElem = document.getElementById('motor');
+                const greenElem = document.getElementById('green');
+
+                motorElem.textContent = "Motor: " + data.motor;
+                motorElem.className = data.motor === "ON" ? "motor-on" : "motor-off";
+
+                greenElem.textContent = "Green Coverage: " + data.green_ratio + "%";
+            });
+        }
+        function controlMotor(cmd) {
+            fetch('/control', {
+                method: 'POST',
+                body: new URLSearchParams({cmd: cmd}),
+                headers: {'Content-Type': 'application/x-www-form-urlencoded'}
+            }).then(updateStatus);
+        }
+        setInterval(updateStatus, 2000);
+    </script>
+</head>
+<body onload="updateStatus()">
+    <header>🌱 Pi Lawn Cutter Dashboard</header>
+    <div class="container">
+        <img src="{{ url_for('video_feed') }}" alt="Live Camera Feed">
+        <div class="status-box">
+            <div id="motor" class="motor-off">Motor: OFF</div>
+            <div id="green" class="green-level">Green Coverage: 0%</div>
+        </div>
+        <div class="buttons">
+            <button class="btn-on" onclick="controlMotor('on')">Turn ON</button>
+            <button class="btn-off" onclick="controlMotor('off')">Turn OFF</button>
+        </div>
+    </div>
+    <footer>© 2025 AI  Cutter By Keimhean | Cloud Dashboard</footer>
+</body>
+</html>
