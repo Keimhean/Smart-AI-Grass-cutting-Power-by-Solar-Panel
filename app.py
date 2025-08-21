@@ -8,8 +8,8 @@ from flask import Flask, render_template, Response, jsonify, request
 from picamera2 import Picamera2  # PiCamera2 library
 
 # ====== Config ======
-BOT_TOKEN = "7789955848:AAG2h82w5tCamO9DjIKRoKhtWSyDoPXCMQc"
-CHAT_ID = "852650144"
+BOT_TOKEN = "" //your telegrambot
+CHAT_ID = ""
 TELEGRAM_URL = f"https://api.telegram.org/bot{BOT_TOKEN}"
 
 SERIAL_PORT = "/dev/ttyACM0"  # Change to your Arduino's port
